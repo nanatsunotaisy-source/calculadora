@@ -2,29 +2,25 @@ const express = require('express');
 const app = express();
 const PORT = 8081;
 
-
 app.get('/', (req, res) => {
-  res.send('Servidor com a rota da Atividade 2. Acesse /calculadora?operacao=soma&numUm=4&numDois=6 para testar.');
+  res.send('Servidor com a rota da Atividade 3.');
 });
 
+// Rota com path param para operação e query params para números
+app.get('/operacao/:tipo', (req, res) => {
+  const { tipo } = req.params;
+  const { numUm, numDois } = req.query;
 
-// Rota /calculadora com query parameters
-app.get('/calculadora', (req, res) => {
-  const { operacao, numUm, numDois } = req.query;
- 
   const n1 = parseInt(numUm);
   const n2 = parseInt(numDois);
 
-
-  if (!operacao || isNaN(n1) || isNaN(n2)) {
-    return res.status(400).send('Erro: Parâmetros inválidos ou faltando (operacao, numUm, numDois).');
+  if (isNaN(n1) || isNaN(n2)) {
+    return res.status(400).send('Erro: Os parâmetros numUm e numDois devem ser números válidos.');
   }
-
 
   let resultado;
 
-
-  switch (operacao) {
+  switch (tipo) {
     case 'soma':
       resultado = n1 + n2;
       break;
@@ -41,14 +37,11 @@ app.get('/calculadora', (req, res) => {
       resultado = n1 / n2;
       break;
     default:
-      return res.status(400).send('Erro: Operação não reconhecida. Use soma, subtracao, multiplicacao ou divisao.');
+      return res.status(400).send('Erro: Tipo de operação inválida na URL. Use soma, subtracao, multiplicacao ou divisao.');
   }
 
-
-  res.send(`Resultado: ${resultado}`);
+  res.send(`Resultado da ${tipo}: ${resultado}`);
 });
-
-
 
 
 app.listen(PORT, () => {
